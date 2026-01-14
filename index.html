@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NoteNote">
+    <title>NoteNote 2026 Digital Planner</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <!-- FULLSCREEN PDF CONTAINER (No visible chrome) -->
+    <div id="pdf-container" class="pdf-container">
+        <!-- PDF Canvas -->
+        <canvas id="pdf-canvas" class="pdf-canvas"></canvas>
+
+        <!-- Drawing Layer -->
+        <canvas id="drawing-canvas" class="drawing-canvas"></canvas>
+
+        <!-- Annotation Layer (photos, stickers, text) -->
+        <div id="annotation-layer" class="annotation-layer"></div>
+    </div>
+
+    <!-- FLOATING TOOL TOGGLE (Always Visible) -->
+    <div id="tool-toggle" class="tool-toggle" title="Toggle Drawing/Selection Mode">
+        <div class="toggle-icon">
+            <span class="icon-pen active">✏️</span>
+            <span class="icon-pointer">👆</span>
+        </div>
+        <div class="toggle-label">Draw</div>
+    </div>
+
+    <!-- LEFT PANEL - Navigation (Slides in from left) -->
+    <div id="left-panel" class="side-panel left-panel">
+        <div class="panel-content">
+            <div class="panel-header">
+                <h2>Navigation</h2>
+                <button class="close-panel" data-panel="left">×</button>
+            </div>
+
+            <!-- Quick Navigation -->
+            <div class="section">
+                <h3>Quick Jump</h3>
+                <button class="nav-btn" id="show-thumbnails">🖼️ Thumbnails</button>
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                    Use hyperlinks in the PDF to navigate (months, dates, etc.)
+                </p>
+            </div>
+
+            <!-- Page Navigation -->
+            <div class="section">
+                <h3>Page Navigation</h3>
+                <div class="page-controls">
+                    <button id="prev-page-btn" class="page-btn">← Prev</button>
+                    <div class="page-number">
+                        <span id="current-page">1</span> / <span id="total-pages">1</span>
+                    </div>
+                    <button id="next-page-btn" class="page-btn">Next →</button>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label style="font-size: 12px; color: #666;">Jump to page:</label>
+                    <input type="number" id="page-input" class="page-input" min="1" placeholder="Type page # + Enter" style="margin-top: 5px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL - Tools (Slides in from right) -->
+    <div id="right-panel" class="side-panel right-panel">
+        <div class="panel-content">
+            <div class="panel-header">
+                <h2>Tools</h2>
+                <button class="close-panel" data-panel="right">×</button>
+            </div>
+
+            <!-- Drawing Tools (Only visible in Draw mode) -->
+            <div class="section" id="drawing-tools-section">
+                <h3>Drawing</h3>
+                <div class="tool-grid">
+                    <button class="tool-btn active" data-tool="pen" title="Pen (P)">
+                        ✏️ Pen
+                    </button>
+                    <button class="tool-btn" data-tool="highlighter" title="Highlighter (H)">
+                        🖍️ Highlight
+                    </button>
+                    <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
+                        🧹 Eraser
+                    </button>
+                </div>
+
+                <h4>Color</h4>
+                <input type="color" id="color-picker" class="color-picker" value="#1C1D1E">
+                <div class="preset-colors">
+                    <button class="color-preset" style="background: #1C1D1E" data-color="#1C1D1E" title="Black"></button>
+                    <button class="color-preset" style="background: #B3A588" data-color="#B3A588" title="NoteNote Brown"></button>
+                    <button class="color-preset" style="background: #C2BCAB" data-color="#C2BCAB" title="NoteNote Tan"></button>
+                    <button class="color-preset" style="background: #E7E1D3" data-color="#E7E1D3" title="NoteNote Cream"></button>
+                    <button class="color-preset" style="background: #FF6B6B" data-color="#FF6B6B" title="Red"></button>
+                    <button class="color-preset" style="background: #4ECDC4" data-color="#4ECDC4" title="Teal"></button>
+                    <button class="color-preset" style="background: #FFD93D" data-color="#FFD93D" title="Yellow"></button>
+                    <button class="color-preset" style="background: #95E1D3" data-color="#95E1D3" title="Mint"></button>
+                </div>
+
+                <h4>Stroke</h4>
+                <div class="stroke-control">
+                    <input type="range" id="stroke-width" min="1" max="20" value="2">
+                    <span id="stroke-value">2px</span>
+                </div>
+
+                <div class="button-group">
+                    <button id="undo-btn" class="btn-action">↶ Undo</button>
+                    <button id="redo-btn" class="btn-action">↷ Redo</button>
+                </div>
+                <button id="clear-page-btn" class="btn-danger">🗑️ Clear Page</button>
+            </div>
+
+            <!-- Content Tools -->
+            <div class="section">
+                <h3>Add Content</h3>
+                <div class="tool-grid">
+                    <button id="text-btn" class="tool-btn" data-tool="text">📝 Text</button>
+                    <button id="stickers-btn" class="tool-btn">⭐ Stickers</button>
+                    <button id="photo-btn" class="tool-btn">📷 Photo</button>
+                    <button id="camera-btn" class="tool-btn">📸 Camera</button>
+                </div>
+            </div>
+
+            <!-- Text Formatting (Only visible when text tool active) -->
+            <div class="section" id="text-formatting-section" style="display: none;">
+                <h3>Text Formatting</h3>
+                <div class="form-group">
+                    <label>Font</label>
+                    <select id="text-font" class="form-control">
+                        <option value="Arial">Arial</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Comic Sans MS">Comic Sans MS</option>
+                        <option value="Impact">Impact</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Size</label>
+                    <input type="number" id="text-size" class="form-control" value="16" min="8" max="72">
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="text-color" class="form-control" value="#000000">
+                </div>
+                <button id="delete-text-btn" class="btn-danger">🗑️ Delete Text</button>
+            </div>
+
+            <!-- Other Tools -->
+            <div class="section">
+                <h3>More</h3>
+                <button id="calendar-btn" class="nav-btn">📅 Calendar</button>
+                <button id="google-photos-btn" class="nav-btn">📷 Google Photos</button>
+                <button id="search-btn" class="nav-btn">🔍 Search</button>
+                <button id="export-btn" class="nav-btn">💾 Export</button>
+                <button id="backup-btn" class="nav-btn">☁️ Backup</button>
+                <button id="settings-btn" class="nav-btn">⚙️ Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP BAR - Search (Slides down from top) -->
+    <div id="top-panel" class="top-panel">
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search planner...">
+            <button id="search-close" class="close-btn">×</button>
+        </div>
+        <div id="search-results" class="search-results"></div>
+    </div>
+
+    <!-- PANEL TRIGGERS (Edge of screen - invisible hotspots) -->
+    <div class="panel-trigger left-trigger" data-panel="left" title="Swipe right to open navigation"></div>
+    <div class="panel-trigger right-trigger" data-panel="right" title="Swipe left to open tools"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen active">
+        <h1>NoteNote 2026</h1>
+        <p>Digital Planner</p>
+        <input type="file" id="pdf-upload" accept=".pdf" style="display: none;">
+        <button id="upload-pdf-btn" class="btn-primary">Load Your Planner PDF</button>
+        <p class="hint">Select NoteNote 2026 Composition Planner</p>
+    </div>
+
+    <!-- Hidden inputs -->
+    <input type="file" id="photo-upload" accept="image/*" multiple style="display: none;">
+    <input type="file" id="camera-capture" accept="image/*" capture="environment" style="display: none;">
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://unpkg.com/dexie@3.2.4/dist/dexie.min.js"></script>
+
+    <!-- App Scripts -->
+    <script src="js/storage-manager.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/pdf-viewer.js"></script>
+    <script src="js/hyperlink-layer.js"></script>
+    <script src="js/drawing-layer.js"></script>
+    <script src="js/text-layer.js"></script>
+    <script src="js/sticker-manager.js"></script>
+    <script src="js/photo-manager.js"></script>
+    <script src="js/calendar-sync.js"></script>
+    <script src="js/google-photos.js"></script>
+    <script src="js/search-manager.js"></script>
+    <script src="js/export-manager.js"></script>
+    <script src="js/google-drive-backup.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

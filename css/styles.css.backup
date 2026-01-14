@@ -1,0 +1,593 @@
+/* CSS Variables - NoteNote Color Palette */
+:root {
+    --primary-color: #3d3328;
+    --secondary-color: #5f5346;
+    --text-color: #1C1D1E;
+    --background-color: #F5F5F0;
+    --paper-color: #FFFBF0;
+    --border-color: #E7E1D3;
+    --accent-color: #d4b896;
+    --accent-dark: #b8956f;
+    --accent-light: #f5f0e8;
+    --accent-button: #8b7355;
+    --accent-link: #8b6f47;
+}
+
+/* Global Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: var(--background-color);
+    color: var(--text-color);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    touch-action: none; /* Prevent default touch actions for better drawing */
+}
+
+/* Toolbar */
+.toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    z-index: 1000;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.toolbar-left,
+.toolbar-center,
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-center {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.toolbar-btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    color: var(--text-color);
+}
+
+.toolbar-btn:hover {
+    background: var(--accent-light);
+}
+
+.toolbar-btn:active,
+.toolbar-btn.active {
+    background: var(--accent-color);
+    color: var(--primary-color);
+}
+
+.toolbar-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.page-indicator {
+    font-size: 14px;
+    color: var(--secondary-color);
+    padding: 0 10px;
+    white-space: nowrap;
+}
+
+/* Color Picker */
+.color-picker-container {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+}
+
+.color-picker {
+    width: 100%;
+    height: 100%;
+    border: none;
+    cursor: pointer;
+}
+
+.color-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.color-picker::-webkit-color-swatch {
+    border: none;
+}
+
+/* Stroke Width Slider */
+.stroke-slider {
+    width: 100px;
+    height: 44px;
+    cursor: pointer;
+}
+
+/* Main Container */
+.main-container {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: var(--background-color);
+}
+
+/* PDF Container */
+.pdf-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* PDF Canvas */
+.pdf-canvas {
+    display: block;
+    background: white;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Drawing Canvas Overlay */
+.drawing-canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    cursor: crosshair;
+    touch-action: none; /* Essential for iPad drawing */
+    -webkit-touch-callout: none; /* Disable callout on iOS */
+    -webkit-user-select: none; /* Disable text selection on iOS */
+    user-select: none;
+}
+
+.drawing-canvas.tool-pen {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="2" fill="black"/></svg>') 8 8, crosshair;
+}
+
+.drawing-canvas.tool-highlighter {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect x="5" y="5" width="10" height="10" fill="yellow" opacity="0.5"/></svg>') 10 10, crosshair;
+}
+
+.drawing-canvas.tool-eraser {
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect x="5" y="5" width="10" height="10" fill="white" stroke="black"/></svg>') 10 10, crosshair;
+}
+
+/* Annotation Layer (for photos, widgets) */
+.annotation-layer {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none; /* Allow clicks through to drawing canvas */
+}
+
+.annotation-item {
+    position: absolute;
+    pointer-events: auto;
+    cursor: move;
+}
+
+.annotation-item.photo {
+    border: 2px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+}
+
+.annotation-item.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.annotation-item .resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: var(--accent-button);
+    border-radius: 50%;
+    cursor: nwse-resize;
+}
+
+.annotation-item .delete-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 24px;
+    height: 24px;
+    background: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Loading Screen */
+.loading-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--paper-color);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    z-index: 100;
+}
+
+.loading-screen.active {
+    display: flex;
+}
+
+.loading-screen h1 {
+    font-size: 48px;
+    color: var(--primary-color);
+    font-weight: 300;
+}
+
+.loading-screen p {
+    font-size: 18px;
+    color: var(--secondary-color);
+}
+
+.loading-screen .hint {
+    font-size: 14px;
+    color: var(--accent-dark);
+    font-style: italic;
+}
+
+/* Buttons */
+.btn-primary {
+    padding: 12px 24px;
+    background: var(--accent-button);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #735f45;
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    padding: 12px 24px;
+    background: transparent;
+    color: var(--accent-button);
+    border: 2px solid var(--accent-button);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+    background: var(--accent-light);
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 60px;
+    left: -300px;
+    width: 300px;
+    bottom: 0;
+    background: white;
+    border-right: 1px solid var(--border-color);
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+    transition: left 0.3s ease;
+    z-index: 900;
+    overflow-y: auto;
+}
+
+.sidebar.open {
+    left: 0;
+}
+
+.sidebar-content {
+    padding: 20px;
+}
+
+.sidebar h2 {
+    font-size: 24px;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.sidebar nav ul {
+    list-style: none;
+}
+
+.sidebar nav ul li {
+    margin-bottom: 10px;
+}
+
+.menu-item {
+    width: 100%;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 16px;
+    color: var(--primary-color);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.menu-item:hover {
+    background: var(--accent-light);
+}
+
+.menu-item:active {
+    background: var(--accent-color);
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-content h2 {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.modal-content .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Thumbnails Grid */
+.thumbnails-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.thumbnail {
+    aspect-ratio: 8.5 / 11;
+    background: white;
+    border: 2px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.2s;
+}
+
+.thumbnail:hover {
+    border-color: var(--accent-button);
+    transform: scale(1.05);
+}
+
+.thumbnail.active {
+    border-color: var(--accent-button);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.thumbnail canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Photo Gallery */
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.photo-grid-item {
+    aspect-ratio: 1;
+    background: var(--paper-color);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.photo-grid-item:hover {
+    transform: scale(1.05);
+}
+
+.photo-grid-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-grid-item .photo-caption {
+    padding: 8px;
+    font-size: 12px;
+    color: var(--secondary-color);
+    background: white;
+}
+
+/* Toast Notifications */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary-color);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 3000;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+/* iPad/Touch Optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .toolbar-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .stroke-slider {
+        width: 80px;
+    }
+
+    /* Optimize for Apple Pencil */
+    .drawing-canvas {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .toolbar {
+        height: 50px;
+        padding: 0 10px;
+    }
+
+    .toolbar-left,
+    .toolbar-right {
+        gap: 4px;
+    }
+
+    .toolbar-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .toolbar-center {
+        font-size: 14px;
+    }
+
+    .page-indicator {
+        font-size: 12px;
+        padding: 0 5px;
+    }
+
+    .stroke-slider {
+        display: none; /* Hide on mobile, use settings instead */
+    }
+
+    .main-container {
+        top: 50px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .toolbar,
+    .sidebar {
+        display: none !important;
+    }
+
+    .main-container {
+        top: 0;
+    }
+
+    .pdf-canvas {
+        box-shadow: none;
+    }
+}
+
+/* Accessibility */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Focus States */
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--accent-button);
+    outline-offset: 2px;
+}

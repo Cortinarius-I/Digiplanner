@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Ignore main PDF
+Planner.pdf
+
+# Ignore pdf asset folders
+/Note:Note Looseleaf Papiers/
+/NoteNote_2025_Stickers/
